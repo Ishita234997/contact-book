@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Book</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #74ebd5, #9face6);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    input, button, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .contact-card {
+      background: #f9f9f9;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .contact-actions button {
+      width: 48%;
+      margin-right: 2%;
+      margin-top: 5px;
+    }
+
+    .search-input {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📒 Contact Book</h2>
+
+    <input type="text" id="name" placeholder="Name" />
+    <input type="text" id="phone" placeholder="Phone Number" />
+    <input type="email" id="email" placeholder="Email Address" />
+    <textarea id="address" placeholder="Address"></textarea>
+    <button onclick="addContact()">➕ Add Contact</button>
+
+    <input type="text" id="search" class="search-input" oninput="searchContact()" placeholder="🔍 Search by Name or Phone" />
+
+    <div id="contact-list"></div>
+  </div>
+
+  <script>
+    let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+
+    function saveContacts() {
+      localStorage.setItem("contacts", JSON.stringify(contacts));
+    }
+
+    function displayContacts(list = contacts) {
+      const contactList = document.getElementById("contact-list");
+      contactList.innerHTML = "";
+
+      if (list.length === 0) {
+        contactList.innerHTML = "<p>No contacts found.</p>";
+        return;
+      }
+
+      list.forEach((contact, index) => {
+        contactList.innerHTML += `
+          <div class="contact-card">
+            <strong>${contact.name}</strong><br>
+            📞 ${contact.phone}<br>
+            ✉️ ${contact.email}<br>
+            🏠 ${contact.address}<br>
+            <div class="contact-actions">
+              <button onclick="editContact(${index})">✏️ Edit</button>
+              <button onclick="deleteContact(${index})" style="background:#e74c3c;">🗑️ Delete</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function addContact() {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const address = document.getElementById("address").value.trim();
+
+      if (!name || !phone) {
+        alert("Name and Phone are required!");
+        return;
+      }
+
+      contacts.push({ name, phone, email, address });
+      saveContacts();
+      displayContacts();
+      clearForm();
+    }
+
+    function clearForm() {
+      document.getElementById("name").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("email").value = "";
+      document.getElementById("address").value = "";
+    }
+
+    function deleteContact(index) {
+      if (confirm("Are you sure you want to delete this contact?")) {
+        contacts.splice(index, 1);
+        saveContacts();
+        displayContacts();
+      }
+    }
+
+    function editContact(index) {
+      const contact = contacts[index];
+      document.getElementById("name").value = contact.name;
+      document.getElementById("phone").value = contact.phone;
+      document.getElementById("email").value = contact.email;
+      document.getElementById("address").value = contact.address;
+
+      // Remove existing contact before updating
+      contacts.splice(index, 1);
+    }
+
+    function searchContact() {
+      const term = document.getElementById("search").value.toLowerCase();
+      const filtered = contacts.filter(contact =>
+        contact.name.toLowerCase().includes(term) ||
+        contact.phone.includes(term)
+      );
+      displayContacts(filtered);
+    }
+
+    // Initial display
+    displayContacts();
+  </script>
+</body>
+</html>
